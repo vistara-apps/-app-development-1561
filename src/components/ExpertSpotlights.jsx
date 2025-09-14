@@ -1,74 +1,113 @@
 import React from 'react'
-import { User, Star, ExternalLink } from 'lucide-react'
+import { Star, Quote } from 'lucide-react'
+import { useDeals } from '../context/DealsContext'
 
-const ExpertSpotlights = ({ spotlights }) => {
+const ExpertSpotlights = () => {
+  const { expertSpotlights, deals } = useDeals()
+
+  const getExpertSpotlightWithDeal = (spotlight) => {
+    const deal = deals.find(d => d.id === spotlight.dealId)
+    return { ...spotlight, deal }
+  }
+
   return (
-    <div>
-      <div className="mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">Expert Spotlights</h2>
-        <p className="text-white/80 text-sm sm:text-lg">
-          Deals personally tested and endorsed by experienced founders
-        </p>
-      </div>
+    <section id="experts" className="py-12 sm:py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="text-center mb-12">
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+            Expert Spotlights
+          </h2>
+          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+            Trusted insights from industry leaders who've built successful companies 
+            and know which tools actually make a difference.
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {spotlights.map(spotlight => (
-          <div key={spotlight.id} className="bg-white rounded-lg shadow-card p-4 sm:p-6 hover:shadow-modal transition-shadow">
-            <div className="flex items-start space-x-3 sm:space-x-4 mb-4">
-              <div className="bg-blue-100 p-2 sm:p-3 rounded-full">
-                <User className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-              </div>
-              <div className="flex-1">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
-                    {spotlight.expertName}
-                  </h3>
-                  <span className="text-xs sm:text-sm text-gray-500 mt-1 sm:mt-0">
-                    {spotlight.date}
-                  </span>
-                </div>
-                <p className="text-sm text-gray-600">{spotlight.expertise}</p>
-              </div>
-            </div>
+        {/* Expert Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {expertSpotlights.map(spotlight => {
+            const spotlightWithDeal = getExpertSpotlightWithDeal(spotlight)
+            const { expert, insight, date, deal } = spotlightWithDeal
 
-            <div className="mb-4">
-              <h4 className="text-base sm:text-lg font-medium text-gray-900 mb-2">
-                "{spotlight.dealTitle}"
-              </h4>
-              <p className="text-sm sm:text-base text-gray-700 mb-3">
-                {spotlight.recommendation}
-              </p>
-              
-              <div className="flex items-center space-x-4 mb-3">
-                <div className="flex items-center">
-                  <span className="text-lg font-bold text-green-600">
-                    ${spotlight.discountedPrice}
-                  </span>
-                  <span className="text-sm text-gray-500 line-through ml-2">
-                    ${spotlight.originalPrice}
-                  </span>
+            if (!deal) return null
+
+            return (
+              <div key={spotlight.id} className="bg-surface rounded-lg shadow-card hover:shadow-modal transition-all duration-300 overflow-hidden">
+                {/* Expert Header */}
+                <div className="p-6 border-b border-gray-100">
+                  <div className="flex items-center space-x-4">
+                    <img 
+                      src={expert.avatar} 
+                      alt={expert.name}
+                      className="w-16 h-16 rounded-full object-cover"
+                    />
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">{expert.name}</h3>
+                      <p className="text-primary font-medium">{expert.title}</p>
+                      <p className="text-sm text-gray-500">{date}</p>
+                    </div>
+                  </div>
                 </div>
-                
-                <div className="flex items-center text-amber-500">
-                  <Star className="w-4 h-4 fill-current" />
-                  <span className="text-sm ml-1">{spotlight.rating}</span>
+
+                {/* Quote */}
+                <div className="p-6">
+                  <div className="flex items-start space-x-3">
+                    <Quote className="h-6 w-6 text-primary/30 flex-shrink-0 mt-1" />
+                    <blockquote className="text-gray-700 italic text-lg leading-relaxed">
+                      "{insight}"
+                    </blockquote>
+                  </div>
+                </div>
+
+                {/* Recommended Deal */}
+                <div className="p-6 bg-gray-50 border-t border-gray-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <img 
+                        src={deal.imageUrl} 
+                        alt={deal.title}
+                        className="w-12 h-12 rounded-md object-cover"
+                      />
+                      <div>
+                        <h4 className="font-semibold text-gray-900">{deal.title}</h4>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-lg font-bold text-primary">${deal.discountedPrice}</span>
+                          <span className="text-sm text-gray-500 line-through">${deal.originalPrice}</span>
+                          <span className="bg-red-500 text-white px-2 py-0.5 rounded text-xs font-semibold">
+                            {deal.discount}% OFF
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <button className="btn-primary">
+                      View Deal
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            )
+          })}
+        </div>
 
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-              <button className="flex-1 bg-blue-600 text-white px-4 py-2 sm:py-3 rounded-md font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
-                <ExternalLink className="w-4 h-4 mr-2" />
-                Get Deal
-              </button>
-              <button className="flex-1 bg-gray-100 text-gray-700 px-4 py-2 sm:py-3 rounded-md font-medium hover:bg-gray-200 transition-colors">
-                Read More
-              </button>
-            </div>
+        {/* Become Expert CTA */}
+        <div className="mt-12 text-center">
+          <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-lg p-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-4">
+              Are you an industry expert?
+            </h3>
+            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+              Share your insights with our community and help startups discover the tools that matter. 
+              Join our expert contributor program.
+            </p>
+            <button className="btn-primary">
+              Become an Expert Contributor
+            </button>
           </div>
-        ))}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
 

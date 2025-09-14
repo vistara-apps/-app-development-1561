@@ -1,153 +1,108 @@
 import React, { useState } from 'react'
-import { Bell, Search, User, Menu, X } from 'lucide-react'
-import NotificationBell from './NotificationBell'
+import { Search, Bell, Menu, X, Bookmark } from 'lucide-react'
 
-const Header = ({ user, onSignUp, alerts }) => {
-  const [showUserMenu, setShowUserMenu] = useState(false)
-  const [showMobileMenu, setShowMobileMenu] = useState(false)
-  const [email, setEmail] = useState('')
-
-  const handleSignUp = (e) => {
-    e.preventDefault()
-    if (email) {
-      onSignUp(email)
-      setEmail('')
-      setShowUserMenu(false)
-    }
-  }
+const Header = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [notifications] = useState(3)
 
   return (
-    <header className="relative bg-white/10 backdrop-blur-lg border-b border-white/20">
+    <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center">
-            <h1 className="text-xl sm:text-2xl font-bold text-white">
-              SaaS Savvy
-            </h1>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 w-4 h-4" />
-              <input
-                type="text"
-                placeholder="Search deals..."
-                className="bg-white/20 text-white placeholder-white/60 rounded-md pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-white/30"
-              />
+          <div className="flex items-center space-x-4">
+            <div className="flex-shrink-0">
+              <h1 className="text-2xl font-bold text-primary">SaaS Savvy</h1>
             </div>
             
-            <NotificationBell alerts={alerts} />
-            
-            {user ? (
-              <div className="relative">
-                <button
-                  onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex items-center space-x-2 bg-white/20 rounded-md px-3 py-2 text-white hover:bg-white/30 transition-colors"
-                >
-                  <User className="w-4 h-4" />
-                  <span className="text-sm">{user.email}</span>
-                </button>
-                
-                {showUserMenu && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-modal py-2 z-50">
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                      My Alerts
-                    </a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                      Preferences
-                    </a>
-                    <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                      Sign Out
-                    </a>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="relative">
-                <button
-                  onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-gray-100 transition-colors"
-                >
-                  Sign Up
-                </button>
-                
-                {showUserMenu && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white rounded-md shadow-modal p-4 z-50">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                      Join SaaS Savvy
-                    </h3>
-                    <form onSubmit={handleSignUp}>
-                      <input
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
-                        required
-                      />
-                      <button
-                        type="submit"
-                        className="w-full bg-blue-600 text-white py-2 rounded-md font-medium hover:bg-blue-700 transition-colors"
-                      >
-                        Get Started
-                      </button>
-                    </form>
-                  </div>
-                )}
-              </div>
-            )}
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex space-x-8 ml-8">
+              <a href="#deals" className="text-gray-700 hover:text-primary transition-colors">Deals</a>
+              <a href="#bundles" className="text-gray-700 hover:text-primary transition-colors">Bundles</a>
+              <a href="#experts" className="text-gray-700 hover:text-primary transition-colors">Expert Picks</a>
+              <a href="#categories" className="text-gray-700 hover:text-primary transition-colors">Categories</a>
+            </nav>
           </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden">
+          {/* Search Bar - Desktop */}
+          <div className="hidden md:flex flex-1 max-w-lg mx-8">
+            <div className="relative w-full">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="h-5 w-5 text-gray-400" />
+              </div>
+              <input
+                type="text"
+                placeholder="Search for SaaS tools..."
+                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-primary focus:border-primary"
+              />
+            </div>
+          </div>
+
+          {/* Right side actions */}
+          <div className="flex items-center space-x-4">
+            {/* Search Icon - Mobile */}
+            <button className="md:hidden p-2 text-gray-700 hover:text-primary">
+              <Search className="h-5 w-5" />
+            </button>
+
+            {/* Notifications */}
+            <button className="relative p-2 text-gray-700 hover:text-primary">
+              <Bell className="h-5 w-5" />
+              {notifications > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {notifications}
+                </span>
+              )}
+            </button>
+
+            {/* Saved Deals */}
+            <button className="p-2 text-gray-700 hover:text-primary">
+              <Bookmark className="h-5 w-5" />
+            </button>
+
+            {/* Sign In Button */}
+            <button className="hidden sm:block btn-primary">
+              Sign In
+            </button>
+
+            {/* Mobile menu button */}
             <button
-              onClick={() => setShowMobileMenu(!showMobileMenu)}
-              className="text-white p-2"
+              className="md:hidden p-2 text-gray-700 hover:text-primary"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
-              {showMobileMenu ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
-        {showMobileMenu && (
-          <div className="md:hidden absolute top-16 left-0 right-0 bg-white/95 backdrop-blur-lg border-b border-white/20 z-40">
-            <div className="px-4 py-4 space-y-4">
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden py-4 border-t border-gray-200">
+            <div className="space-y-4">
+              {/* Mobile Search */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-5 w-5 text-gray-400" />
+                </div>
                 <input
                   type="text"
-                  placeholder="Search deals..."
-                  className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 rounded-md pl-10 pr-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Search for SaaS tools..."
+                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-primary focus:border-primary"
                 />
               </div>
-              
-              <div className="flex items-center justify-between">
-                <NotificationBell alerts={alerts} />
-                
-                {user ? (
-                  <span className="text-sm text-gray-700">{user.email}</span>
-                ) : (
-                  <form onSubmit={handleSignUp} className="flex gap-2 flex-1 ml-4">
-                    <input
-                      type="email"
-                      placeholder="Email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                      required
-                    />
-                    <button
-                      type="submit"
-                      className="bg-blue-600 text-white px-4 py-2 rounded-md font-medium hover:bg-blue-700 transition-colors text-sm"
-                    >
-                      Join
-                    </button>
-                  </form>
-                )}
-              </div>
+
+              {/* Mobile Navigation */}
+              <nav className="flex flex-col space-y-2">
+                <a href="#deals" className="block py-2 text-gray-700 hover:text-primary">Deals</a>
+                <a href="#bundles" className="block py-2 text-gray-700 hover:text-primary">Bundles</a>
+                <a href="#experts" className="block py-2 text-gray-700 hover:text-primary">Expert Picks</a>
+                <a href="#categories" className="block py-2 text-gray-700 hover:text-primary">Categories</a>
+              </nav>
+
+              {/* Mobile Sign In */}
+              <button className="w-full btn-primary">
+                Sign In
+              </button>
             </div>
           </div>
         )}

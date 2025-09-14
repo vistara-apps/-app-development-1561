@@ -1,109 +1,107 @@
 import React, { useState } from 'react'
-import { Filter, Search } from 'lucide-react'
+import { Filter, Grid, List } from 'lucide-react'
 import DealCard from './DealCard'
+import { useDeals } from '../context/DealsContext'
 
-const FeaturedDeals = ({ deals, onSetAlert, user }) => {
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [sortBy, setSortBy] = useState('discount')
-
+const FeaturedDeals = ({ onDealClick }) => {
+  const { deals } = useDeals()
+  const [filter, setFilter] = useState('all')
+  const [viewMode, setViewMode] = useState('grid')
+  
   const categories = ['all', ...new Set(deals.map(deal => deal.category))]
-
-  const filteredDeals = deals
-    .filter(deal => 
-      deal.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      deal.description.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .filter(deal => selectedCategory === 'all' || deal.category === selectedCategory)
-    .sort((a, b) => {
-      if (sortBy === 'discount') {
-        const discountA = ((a.originalPrice - a.discountedPrice) / a.originalPrice) * 100
-        const discountB = ((b.originalPrice - b.discountedPrice) / b.originalPrice) * 100
-        return discountB - discountA
-      }
-      if (sortBy === 'expiry') {
-        return new Date(a.expiryDate) - new Date(b.expiryDate)
-      }
-      return 0
-    })
+  
+  const filteredDeals = filter === 'all' 
+    ? deals 
+    : deals.filter(deal => deal.category === filter)
 
   return (
-    <div>
-      <div className="mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4 sm:mb-6">Featured Deals</h2>
-        
-        {/* Filters */}
-        <div className="bg-white/10 backdrop-blur-lg rounded-lg p-4 sm:p-6 border border-white/20">
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <input
-                  type="text"
-                  placeholder="Search deals..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-white text-gray-900 rounded-md pl-10 pr-4 py-2 sm:py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
+    <section id="deals" className="py-12 sm:py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="text-center mb-8">
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+            Featured Deals
+          </h2>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Hand-picked deals with verified savings and community reviews
+          </p>
+        </div>
+
+        {/* Filters & Controls */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0">
+          {/* Category Filter */}
+          <div className="flex flex-wrap gap-2">
+            {categories.map(category => (
+              <button
+                key={category}
+                onClick={() => setFilter(category)}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+                  filter === category
+                    ? 'bg-primary text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {category === 'all' ? 'All Categories' : category}
+              </button>
+            ))}
+          </div>
+
+          {/* View Controls */}
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-1 bg-gray-100 rounded-md p-1">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`p-2 rounded-md transition-colors duration-200 ${
+                  viewMode === 'grid' 
+                    ? 'bg-white text-primary shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <Grid className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`p-2 rounded-md transition-colors duration-200 ${
+                  viewMode === 'list' 
+                    ? 'bg-white text-primary shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                <List className="h-4 w-4" />
+              </button>
             </div>
             
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-white text-gray-900 rounded-md px-3 py-2 sm:py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-              >
-                {categories.map(category => (
-                  <option key={category} value={category}>
-                    {category === 'all' ? 'All Categories' : category}
-                  </option>
-                ))}
-              </select>
-              
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-white text-gray-900 rounded-md px-3 py-2 sm:py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm sm:text-base"
-              >
-                <option value="discount">Best Discount</option>
-                <option value="expiry">Expiring Soon</option>
-              </select>
-            </div>
+            <button className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-200">
+              <Filter className="h-4 w-4" />
+              <span className="text-sm font-medium">More Filters</span>
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* Results */}
-      <div className="mb-4">
-        <p className="text-white/80 text-sm sm:text-base">
-          Showing {filteredDeals.length} deals
-          {selectedCategory !== 'all' && ` in ${selectedCategory}`}
-        </p>
-      </div>
-
-      {/* Deals Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {filteredDeals.map((deal, index) => (
-          <DealCard
-            key={deal.dealId}
-            deal={deal}
-            variant={index < 2 ? 'featured' : 'default'}
-            onSetAlert={onSetAlert}
-            user={user}
-          />
-        ))}
-      </div>
-
-      {filteredDeals.length === 0 && (
-        <div className="text-center py-8 sm:py-12">
-          <div className="bg-white/10 backdrop-blur-lg rounded-lg p-6 sm:p-8 border border-white/20">
-            <p className="text-white/80 text-lg">No deals found matching your criteria.</p>
-            <p className="text-white/60 text-sm mt-2">Try adjusting your search or filters.</p>
-          </div>
+        {/* Deals Grid */}
+        <div className={`animate-fade-in ${
+          viewMode === 'grid' 
+            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' 
+            : 'space-y-4'
+        }`}>
+          {filteredDeals.map(deal => (
+            <DealCard 
+              key={deal.id} 
+              deal={deal} 
+              variant={viewMode === 'list' ? 'compact' : 'default'}
+              onClick={onDealClick}
+            />
+          ))}
         </div>
-      )}
-    </div>
+
+        {/* Load More */}
+        <div className="text-center mt-12">
+          <button className="btn-secondary">
+            Load More Deals
+          </button>
+        </div>
+      </div>
+    </section>
   )
 }
 

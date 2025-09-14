@@ -1,98 +1,178 @@
-import React from 'react'
-import { Clock, Star, ExternalLink, Bell } from 'lucide-react'
+import React, { useState } from 'react'
+import { Heart, Clock, Star, ExternalLink, Bell } from 'lucide-react'
+import { useDeals } from '../context/DealsContext'
 
-const DealCard = ({ deal, variant = 'default', onSetAlert, user }) => {
-  const discount = Math.round(((deal.originalPrice - deal.discountedPrice) / deal.originalPrice) * 100)
+const DealCard = ({ deal, variant = 'default', onClick }) => {
+  const { savedDeals, alerts, saveDeal, unsaveDeal, setAlert, removeAlert } = useDeals()
+  const [isHovered, setIsHovered] = useState(false)
   
-  const handleAlertClick = (e) => {
+  const isSaved = savedDeals.includes(deal.id)
+  const hasAlert = alerts.includes(deal.id)
+  
+  const handleSave = (e) => {
     e.stopPropagation()
-    if (onSetAlert) {
-      onSetAlert(deal)
+    if (isSaved) {
+      unsaveDeal(deal.id)
+    } else {
+      saveDeal(deal.id)
     }
   }
 
-  const cardClasses = {
-    default: 'bg-white rounded-lg shadow-card p-4 sm:p-6 hover:shadow-modal transition-shadow',
-    compact: 'bg-white rounded-md shadow-card p-3 sm:p-4 hover:shadow-modal transition-shadow',
-    featured: 'bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg shadow-card p-4 sm:p-6 border-2 border-blue-200 hover:shadow-modal transition-all'
+  const handleAlert = (e) => {
+    e.stopPropagation()
+    if (hasAlert) {
+      removeAlert(deal.id)
+    } else {
+      setAlert(deal.id)
+    }
   }
 
+  const handleClick = () => {
+    if (onClick) {
+      onClick(deal)
+    }
+  }
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString)
+    const now = new Date()
+    const diffTime = date - now
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+    
+    if (diffDays <= 0) return 'Expired'
+    if (diffDays === 1) return '1 day left'
+    return `${diffDays} days left`
+  }
+
+  const isCompact = variant === 'compact'
+  const isFeatured = variant === 'featured'
+
   return (
-    <div className={cardClasses[variant]}>
-      <div className="flex flex-col sm:flex-row justify-between items-start mb-3 sm:mb-4">
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded-sm">
-              {deal.category}
-            </span>
-            <span className="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded-sm">
-              {discount}% OFF
-            </span>
-          </div>
-          
-          <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
-            {deal.title}
-          </h3>
-          
-          <p className="text-sm sm:text-base text-gray-600 mb-3 line-clamp-2">
-            {deal.description}
-          </p>
-        </div>
+    <div 
+      className={`bg-surface rounded-lg shadow-card hover:shadow-modal transition-all duration-300 cursor-pointer animate-fade-in group ${
+        isFeatured ? 'ring-2 ring-primary/20' : ''
+      }`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onClick={handleClick}
+    >
+      {/* Deal Image */}
+      <div className="relative overflow-hidden rounded-t-lg">
+        <img 
+          src={deal.imageUrl} 
+          alt={deal.title}
+          className={`w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+            isCompact ? 'h-32' : 'h-48'
+          }`}
+        />
         
-        {deal.imageUrl && (
-          <div className="w-full sm:w-16 sm:h-16 mb-3 sm:mb-0 sm:ml-4">
-            <img 
-              src={deal.imageUrl} 
-              alt={deal.title}
-              className="w-full h-32 sm:w-16 sm:h-16 object-cover rounded-md"
-            />
-          </div>
-        )}
+        {/* Discount Badge */}
+        <div className="absolute top-3 left-3 bg-red-500 text-white px-2 py-1 rounded-md text-sm font-semibold">
+          {deal.discount}% OFF
+        </div>
+
+        {/* Save & Alert Actions */}
+        <div className="absolute top-3 right-3 flex space-x-2">
+          <button
+            onClick={handleAlert}
+            className={`p-2 rounded-full transition-all duration-200 ${
+              hasAlert 
+                ? 'bg-accent text-white shadow-md' 
+                : 'bg-white/90 text-gray-600 hover:bg-white hover:shadow-md'
+            }`}
+          >
+            <Bell className="h-4 w-4" />
+          </button>
+          
+          <button
+            onClick={handleSave}
+            className={`p-2 rounded-full transition-all duration-200 ${
+              isSaved 
+                ? 'bg-red-500 text-white shadow-md' 
+                : 'bg-white/90 text-gray-600 hover:bg-white hover:shadow-md'
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
+          </button>
+        </div>
+
+        {/* Expiry Badge */}
+        <div className="absolute bottom-3 left-3 bg-black/75 text-white px-2 py-1 rounded-md text-xs flex items-center space-x-1">
+          <Clock className="h-3 w-3" />
+          <span>{formatDate(deal.expiryDate)}</span>
+        </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-        <div className="flex items-center space-x-2 sm:space-x-4">
+      {/* Deal Content */}
+      <div className={`p-4 ${isCompact ? 'p-3' : 'p-6'}`}>
+        {/* Category & Provider */}
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-md">
+            {deal.category}
+          </span>
+          <span className="text-xs text-gray-500">{deal.provider}</span>
+        </div>
+
+        {/* Title */}
+        <h3 className={`font-semibold text-gray-900 mb-2 line-clamp-2 ${
+          isCompact ? 'text-sm' : 'text-lg'
+        }`}>
+          {deal.title}
+        </h3>
+
+        {/* Description */}
+        {!isCompact && (
+          <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+            {deal.description}
+          </p>
+        )}
+
+        {/* Rating & Reviews */}
+        <div className="flex items-center space-x-2 mb-4">
+          <div className="flex items-center space-x-1">
+            <Star className="h-4 w-4 text-yellow-400 fill-current" />
+            <span className="text-sm font-medium">{deal.rating}</span>
+          </div>
+          <span className="text-xs text-gray-500">({deal.reviews} reviews)</span>
+        </div>
+
+        {/* Pricing */}
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-2">
-            <span className="text-lg sm:text-xl font-bold text-green-600">
+            <span className="text-2xl font-bold text-gray-900">
               ${deal.discountedPrice}
             </span>
-            <span className="text-sm sm:text-base text-gray-500 line-through">
+            <span className="text-sm text-gray-500 line-through">
               ${deal.originalPrice}
             </span>
           </div>
-          
-          <div className="flex items-center text-amber-500">
-            <Star className="w-4 h-4 fill-current" />
-            <span className="text-sm ml-1">4.5</span>
-          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
-          <div className="flex items-center text-xs sm:text-sm text-gray-500">
-            <Clock className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-            <span>Expires {new Date(deal.expiryDate).toLocaleDateString()}</span>
-          </div>
-          
-          <div className="flex gap-2 w-full sm:w-auto">
-            <button
-              onClick={handleAlertClick}
-              className="flex items-center justify-center bg-gray-100 text-gray-700 px-3 py-2 rounded-md text-xs sm:text-sm font-medium hover:bg-gray-200 transition-colors flex-1 sm:flex-none"
+        {/* Tags */}
+        <div className="flex flex-wrap gap-1 mb-4">
+          {deal.tags.map((tag, index) => (
+            <span 
+              key={index} 
+              className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-md"
             >
-              <Bell className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-              Alert
-            </button>
-            
-            <a
-              href={deal.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center bg-blue-600 text-white px-3 py-2 rounded-md text-xs sm:text-sm font-medium hover:bg-blue-700 transition-colors flex-1 sm:flex-none"
-            >
-              <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-              Get Deal
-            </a>
-          </div>
+              {tag}
+            </span>
+          ))}
         </div>
+
+        {/* CTA Button */}
+        <button 
+          className={`w-full bg-primary text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center space-x-2 ${
+            isHovered ? 'transform translate-y-0' : ''
+          }`}
+          onClick={(e) => {
+            e.stopPropagation()
+            window.open(deal.affiliate_url, '_blank')
+          }}
+        >
+          <span>Get Deal</span>
+          <ExternalLink className="h-4 w-4" />
+        </button>
       </div>
     </div>
   )
